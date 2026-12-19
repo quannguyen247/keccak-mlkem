@@ -23,7 +23,8 @@ module keccak_sponge (
 
     // Global control
     input wire start,
-    output wire done
+    output wire done,
+    output wire [`KECCAK_MODE_WIDTH-1:0] active_mode
 );
 
     `include "keccak_funcs.vh"
@@ -148,5 +149,6 @@ module keccak_sponge (
     assign squeeze_out = squeeze_data;
     assign squeeze_bytes = keccak_output_bytes(mode_reg);
     assign done = (curr_state == ST_DONE);
+    assign active_mode = mode_reg;
 
 endmodule
