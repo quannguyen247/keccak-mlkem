@@ -32,11 +32,11 @@ module keccak_top (
     wire [`KECCAK_RATE_BITS-1:0] padded_block1_unused;
     wire need_block2_unused;
 
-    // Job config
-    reg [`KECCAK_MODE_WIDTH-1:0] mode_reg;
+    // Single source-of-truth latched mode from sponge FSM (updated only in ST_IDLE)
+    wire [`KECCAK_MODE_WIDTH-1:0] active_mode;
 
     keccak_pad_block u_pad (
-        .mode(mode_reg),
+        .mode(active_mode),
         .msg_block_in(msg_block_in),
         .msg_len_bytes(msg_len_bytes),
         .pad_block0_out(padded_block0),
@@ -58,15 +58,8 @@ module keccak_top (
         .squeeze_out(squeeze_out),
         .squeeze_bytes(squeeze_bytes),
         .start(start),
-        .done(done)
+        .done(done),
+        .active_mode(active_mode)
     );
-
-    // Job config update
-    always @(posedge clk) begin
-        if (!rst_n)
-            mode_reg <= `KECCAK_MODE_SHAKE256;
-        else if (start)
-            mode_reg <= mode;
-    end
 
 endmodule
